@@ -231,6 +231,7 @@ We can then override `validIOModes` to make our block only contain `IOMode.INPUT
 There you go! You've successfully created a block that consumes energy. Ok... again... if you're capable of registering the block and its blockEntity to the game. :D
 
 ## Creating Energy Containers
+(Coming soon)
 
 ## Important Classes
 ### AbstractEnergyProvider
