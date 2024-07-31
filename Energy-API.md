@@ -15,7 +15,7 @@ public class BriquetteGeneratorBlockEntity extends AbstractEnergyProvider {
 ```
 You will notice that there is a parameter called `energyCacheSize` in the constructor. This parameter defines the amount of energy your block can store as a "buffer". Although your block isn't an energy container it needs at least a small energy cache so it can manage energy transfer and overflow. Since a number of zero wouldn't work and too small numbers don't make any sense, let's set the cache size to **5000** energy units.
 
-In addition to the new constructor parameter, there are a bunch of new methods you need to override. You can see a detailed explanation [here](https://github.com/Crafty-Dev/LifeCompat/wiki/Energy-API#adding-new-custom-bucket-types).
+In addition to the new constructor parameter, there are a bunch of new methods you need to override. You can see a detailed explanation [here](https://github.com/Crafty-Dev/LifeCompat/wiki/Energy-API#abstractenergyprovider).
 
 To implement them in your code look at this snippet:
 ```java
