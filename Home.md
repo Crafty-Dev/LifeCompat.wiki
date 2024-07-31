@@ -1,8 +1,8 @@
 ## LifeCompat Documentation
 
 LifeCompat currently offers 3 APIs.
-- An Event API
-- A Bucket API
+- [An Event API](https://github.com/Crafty-Dev/LifeCompat/wiki/Event-API)
+- [A Bucket API](https://github.com/Crafty-Dev/LifeCompat/wiki/Bucket-API)
 - An Energy API
 
 **The Event API** comes with a set of basic events (block breaks, block changes, item uses, etc...). This allows you to hook into the most common game mechanics without the need of creating your own Events.
