@@ -15,30 +15,9 @@ public class BriquetteGeneratorBlockEntity extends AbstractEnergyProvider {
 ```
 You will notice that there is a parameter called `energyCacheSize` in the constructor. This parameter defines the amount of energy your block can store as a "buffer". Although your block isn't an energy container it needs at least a small energy cache so it can manage energy transfer and overflow. Since a number of zero wouldn't work and too small numbers don't make any sense, let's set the cache size to **5000** energy units.
 
-In addition to the new constructor parameter, there are a bunch of new methods you need to override:
+In addition to the new constructor parameter, there are a bunch of new methods you need to override. You can see a detailed explanation [here](https://github.com/Crafty-Dev/LifeCompat/wiki/Energy-API#adding-new-custom-bucket-types).
 
-- `boolean isTransferring(ServerLevel level, BlockPos pos, BlockState state);`
-   - Default: `false`
-   - Returns whether the block should be able to transfer its energy to other blocks. You can implement block-dependant (e.g. depending on the `BlockState`) logic here, but for a simple generator it should simply be set to `true`. Otherwise the generator won't transfer it's energy to attached 
-cables or Blocks.
-
-- `boolean isGenerating(ServerLevel level, BlockPos pos, BlockState state);`
-   - Default: `false`
-   - Returns whether the block is currently generating energy.
-
-- `List<Direction> getOutputDirections(ServerLevel level, BlockPos pos, BlockState state);`
-   - Default: `List.of()`
-   - Returns a list of directions to which the block can output its energy.
-
-- `int getMaxOutput(ServerLevel level, BlockPos pos, BlockState state);`
-   - Default: `0`
-   - Returns the maximum amount of energy that can be transferred to other blocks (per tick)
-
-- `int getGenerationPerTick(ServerLevel level, BlockPos pos, BlockState state);`
-   - Default: `0`
-   - Returns the amount of energy currently produced by the block. Does not have to match with the maximum output
-
-So, to come back to our case, let's look at this code:
+To implement them in your code look at this snippet:
 ```java
 public class EnergyGeneratorBlockEntity extends AbstractEnergyProvider {
 
@@ -146,4 +125,27 @@ Ok... you still need to register your block and its blockEntity when you haven't
 
 ## Creating Energy Containers
 
-## 
+## Classes
+### AbstractEnergyProvider
+- `boolean isTransferring(ServerLevel level, BlockPos pos, BlockState state);`
+   - Default: `false`
+   - Returns whether the block should be able to transfer its energy to other blocks. You can implement block-dependant (e.g. depending on the `BlockState`) logic here, but for a simple generator it should simply be set to `true`. Otherwise the generator won't transfer it's energy to attached 
+cables or Blocks.
+
+- `boolean isGenerating(ServerLevel level, BlockPos pos, BlockState state);`
+   - Default: `false`
+   - Returns whether the block is currently generating energy.
+
+- `List<Direction> getOutputDirections(ServerLevel level, BlockPos pos, BlockState state);`
+   - Default: `List.of()`
+   - Returns a list of directions to which the block can output its energy.
+
+- `int getMaxOutput(ServerLevel level, BlockPos pos, BlockState state);`
+   - Default: `0`
+   - Returns the maximum amount of energy that can be transferred to other blocks (per tick)
+
+- `int getGenerationPerTick(ServerLevel level, BlockPos pos, BlockState state);`
+   - Default: `0`
+   - Returns the amount of energy currently produced by the block. Does not have to match with the maximum output
+
+### AbstractEnergyConsumer
