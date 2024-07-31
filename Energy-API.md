@@ -121,11 +121,118 @@ And there you go! You've successfully created a block that provides energy compa
 Ok... you still need to register your block and its blockEntity when you haven't done that yet, but I think you're capable of doing that.
 
 ## Creating Energy Consumers
+**Info**: Make sure to read the [previous paragraph](https://github.com/Crafty-Dev/LifeCompat/wiki/Energy-API#creating-energy-providers) too, because there are some basic things explained, that I won't explain here again. If you already did that, you're good to go.
 
+Creating our fantastic `EnergyConsumer` does not differ as much from the creation of our `EnergyProvider`. Simply create a class called `EnergyConsumerBlockEntity` and make it extend from the `AbstractEnergyConsumer` class.
+```java
+public class EnergyConsumerBlockEntityextends AbstractEnergyConsumer {
+
+
+    public EnergyConsumerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState, int energyCacheSize) {
+        super(blockEntityType, blockPos, blockState, energyCacheSize);
+    }
+}
+```
+Again, we have our `energyCacheSize` parameter in the constructor that defines the amount of energy this consumer can store. In our example we set it to **5000** energy units.
+
+There are also a bunch of methods that you need to override. A detailed list can be found [here](https://github.com/Crafty-Dev/LifeCompat/wiki/Energy-API#abstractenergyconsumer).
+
+Let's have a quick look at this code:
+```java
+public class EnergyConsumer extends AbstractEnergyConsumer {
+
+
+    public EnergyConsumer (BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState, int energyCacheSize) {
+        super(blockEntityType, blockPos, blockState, energyCacheSize);
+    }
+
+    @Override
+    public boolean isAccepting(ServerLevel world, BlockPos pos, BlockState state) {
+        return true;
+    }
+
+    @Override
+    public boolean isConsuming(ServerLevel level, BlockPos pos, BlockState state) {
+        return true;
+    }
+
+    @Override
+    public List<Direction> getInputDirections(ServerLevel world, BlockPos pos, BlockState state) {
+        return List.of(Direction.DOWN);
+    }
+
+    @Override
+    public int getMaxInput(ServerLevel world, BlockPos pos, BlockState state) {
+        return 40;
+    }
+
+    @Override
+    public int getConsumptionPerTick(ServerLevel world, BlockPos pos, BlockState state) {
+        return 20;
+    }
+
+    @Override
+    protected void performAction(ServerLevel level, BlockPos pos, BlockState state) {
+
+    }
+}
+```
+Now we've defined our `EnergyConsumer` so that it is constantly taking 20 energy units per tick with a maximum input of 40 energy units. We also set the input side to `List.of(Direction.DOWN)`, so the the block can only receive energy from below.
+
+You might have noticed one big difference to the `AbstractEnergyProvider`. The `performAction` method. In this method you can implement your blocks functionality. It is called each tick (as long as there's enough energy) and consumes as much energy as currently returned by the `getConsumptionPerTick` method. You don't have to manage the energy stuff yourself.
+
+As a last step for our consumer blockEntity we need to create a `tick` method and call the `energyTick` method from the. Again, it has to be a server side call and all client update logic is managed by the parent class.
+```java
+    public static void tick(Level level, BlockPos pos, BlockState state, EnergyConsumerBlockEntity blockEntity){
+        if(level.isClientSide())
+            return;
+
+        blockEntity.energyTick((ServerLevel) level, pos, state);
+    }
+```
+After creating the consumer blockEntity, we now need to create the block class.
+We take the same approach as when adding the `EnergyGeneratorBlock` by creating a class called `EnergyConsumerBlock` and let it extend from the `BaseEnergyBlock`.
+```java
+public class EnergyConsumerBlock extends BaseEnergyBlock {
+
+    //The Codec Minecraft needs
+    public static final MapCodec<EnergyConsumerBlock> CODEC = simpleCodec(EnergyConsumerBlock::new);
+
+    protected EnergyConsumerBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new EnergyConsumerBlockEntity(blockPos, blockState);
+    }
+}
+```
+Now you need to add the I/O-properties for your block:
+```java
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(IO_BOTTOM);
+    }
+```
+We can then override `validIOModes` to make our block only contain `IOMode.INPUT` and `IOMode.NONE`
+```java
+    @Override
+    public List<IOMode> validIOModes() {
+        return List.of(IOMode.INPUT, IOMode.NONE);
+    }
+```
+There you go! You've successfully created a block that consumes energy. Ok... again... if you're capable of registering the block and its blockEntity to the game. :D
 
 ## Creating Energy Containers
 
-## Classes
+## Important Classes
 ### AbstractEnergyProvider
 - `boolean isTransferring(ServerLevel level, BlockPos pos, BlockState state);`
    - Default: `false`
@@ -146,6 +253,25 @@ cables or Blocks.
 
 - `int getGenerationPerTick(ServerLevel level, BlockPos pos, BlockState state);`
    - Default: `0`
-   - Returns the amount of energy currently produced by the block. Does not have to match with the maximum output
+   - Returns the amount of energy currently produced by the block. Does not have to match with the maximum output.
 
 ### AbstractEnergyConsumer
+- `boolean isAccepting(ServerLevel world, BlockPos pos, BlockState state);`
+   - Default: `false`
+   - Returns whether the block should be able to accept energy from other blocks. You can implement block-dependant (e.g. depending on the `BlockState`) logic here, but for a simple consumer it should simply be set to `true`. Otherwise the consumer won't receive energy from attached cables or blocks
+
+- `boolean isConsuming(ServerLevel level, BlockPos pos, BlockState state);`
+   - Default: `false`
+   - Returns whether the block is currently cunsuming energy for actions.
+
+- `List<Direction> getInputDirections(ServerLevel world, BlockPos pos, BlockState state);`
+   - Default: `List.of()`
+   - Returns a list of directions from which the block can receive energy.
+
+- `public int getMaxInput(ServerLevel world, BlockPos pos, BlockState state);`
+   - Default: `0`
+   - Returns the maximum amount of energy that can be received from other blocks (per tick)
+
+- `public int getConsumptionPerTick(ServerLevel world, BlockPos pos, BlockState state);`
+   - Default: `0`
+   - Returns the amount of energy currently consumed by the block. Does not have to match with the maximum input.
