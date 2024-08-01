@@ -268,7 +268,7 @@ public class EnergyContainerBlockEntity extends SimpleEnergyStorageBlockEntity {
 ```
 It also overrides all the basic methods, so you only have to override `getMaxInput` and `getMaxOutput`.
 
-**Info**: When you're extending from `SimpleEnergyStorageBlockEntity`, you don't need to create a `tick` method if you don't need extra functionality besides the energy logic. In your Block class you can then simply return `SimpleEnergyStorageBlockEntity::tick` as the tick method.
+**Info**: When you're extending from `SimpleEnergyStorageBlockEntity`, you don't need to create a `tick` method if you don't need extra functionality besides the energy logic. In your block class you can then simply return `SimpleEnergyStorageBlockEntity::tick` as the tick method.
 
 **Info**: When you're creating a very complex energy container for some reason you may want to override some other methods or just implement the logic yourself by extending the `AbstractEnergyContainer` class.
 
