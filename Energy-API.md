@@ -309,6 +309,106 @@ And as a last step, you have to tell the block which sides are going to be the I
     }
 ```
 And there you have your Energy container!
+## Creating Energy Cables
+Energy cables are a bit different to the previous 3 blocks. Because they are usually able to connect to each side in the same way and therefore don't need a facing property, their class looks a bit different. Although you might think we would extend from the `AbstractEnergyContainer` here, we don't do so here. Well, technically we do, but we use a modified version called `SimpleEnergyCableBlockEntity`. This class manages all the "cable related stuff" and let's us create a full compatible cable-blockEntity in just a few lines of code.
+
+For this example, let's say we wan't to create a `BasicEnergyCable` for our mod.
+```java
+public class BasicEnergyCableBlockEntity extends SimpleEnergyCableBlockEntity {
+
+    public BasicEnergyCableBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(ModBlockEntities.BASIC_ENERGY_CABLE_BLOCK, blockPos, blockState, 2000);
+    }
+
+    @Override
+    public int getMaxInput(ServerLevel serverLevel, BlockPos blockPos, BlockState blockState) {
+        return 40;
+    }
+
+    @Override
+    public int getMaxOutput(ServerLevel serverLevel, BlockPos blockPos, BlockState blockState) {
+        return 40;
+    }
+}
+```
+With this code we say that our cable will have a buffer of 2000 energy units and maximum I/O values of 40 energy units per tick.
+
+**Info**: It is not recommended to use different values for `getInput` and `getOutput`, because most of the time that doesn't make sense.
+
+Like with the `EnergyContainer` we just created, we don't need a `tick` method here, when we don't want to add custom logic. Simply use the `SimpleEnergyCableBlockEntity::tick` method in your cables block class.
+
+Speaking of blocks..., here is our `BasicEnergyCableBlock`:
+```java
+public class BasicEnergyCableBlock extends BaseEnergyCable {
+
+    public static final MapCodec<BasicEnergyCableBlock> CODEC = simpleCodec(BasicEnergyCableBlock::new);
+
+    public BasicEnergyCableBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new BasicEnergyCableBlockEntity(blockPos, blockState);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+        return createTickerHelper(blockEntityType, ModBlockEntities.BASIC_ENERGY_CABLE_BLOCK, SimpleEnergyCableBlockEntity::tick);
+    }
+}
+```
+This time we do not extend from the `BaseEnergyBlock` class, but from the `BaseEnergyCable` class. This class already defines I/O-properties for each side and adds them to the block.
+
+**Info**: These are not the same properties we used for our normal energy blocks.
+
+Here's a list of all properties the `BaseEnergyCable` contains:
+- NORTH
+- EAST
+- SOUTH
+- WEST
+- UP
+- DOWN
+- ENERGY
+
+The `ENERGY` property defines whether the block does currently contain energy (or is connected to a cable that does). Each of the other values contains a `ConnectionState` which is mainly used to determine the correct model. Your code for the block shape could look like this:
+```java
+    @Override
+    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+        VoxelShape shape = DEFAULT_SHAPE;
+
+        if (blockState.getValue(NORTH) != ConnectionState.NONE)
+            shape = Shapes.or(shape, SHAPE_NORTH);
+
+        if (blockState.getValue(EAST) != ConnectionState.NONE)
+            shape = Shapes.or(shape, SHAPE_EAST);
+
+        if (blockState.getValue(SOUTH) != ConnectionState.NONE)
+            shape = Shapes.or(shape, SHAPE_SOUTH);
+
+        if (blockState.getValue(WEST) != ConnectionState.NONE)
+            shape = Shapes.or(shape, SHAPE_WEST);
+
+        if (blockState.getValue(UP) != ConnectionState.NONE)
+            shape = Shapes.or(shape, SHAPE_UP);
+
+        if (blockState.getValue(DOWN) != ConnectionState.NONE)
+            shape = Shapes.or(shape, SHAPE_DOWN);
+
+        return shape;
+    }
+```
+Of course you have to create your own shapes, because the library can't know which model you want to use.
+
+But there it is. Your first own energy cable! I hope this guide helped you while developing with the LifeCompat Library. If you still have questions or recommendations, feel free to open a new issue [here](https://github.com/Crafty-Dev/LifeCompat/issues).
 
 ## Important Classes
 ### AbstractEnergyProvider
