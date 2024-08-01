@@ -55,7 +55,7 @@ For our example generator we say that it is constantly generating 20 energy unit
 We also set the output side to `List.of(Direction.UP)`, so it can only output its energy to blocks above.
 As a last step in our `BlockEntity` class we need to create its `tick` method. In this method we need to call the `energyTick` method found in the `AbstractEnergyProvider` class.
 ```java
-    public static void tick(Level level, BlockPos blockPos, BlockState blockState, BriquetteGeneratorBlockEntity blockEntity) {
+    public static void tick(Level level, BlockPos blockPos, BlockState blockState, EnergyGeneratorBlockEntity blockEntity) {
         if(level.isClientSide())
             return;
 
@@ -89,8 +89,16 @@ public class EnergyGeneratorBlock extends BaseEnergyBlock {
     public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
         return new EnergyGeneratorBlockEntity(blockPos, blockState);
     }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+        return createTickerHelper(blockEntityType, ModBlockEntities.YOUR_BLOCK_ENTITY, EnergyGeneratorBlockEntity::tick);
+    }
 }
 ```
+Don't forget the `getTicker` method here!
+
 Now you need to add the I/O-properties for your block:
 ```java
     @Override
@@ -212,8 +220,16 @@ public class EnergyConsumerBlock extends BaseEnergyBlock {
     public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
         return new EnergyConsumerBlockEntity(blockPos, blockState);
     }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+        return createTickerHelper(blockEntityType, ModBlockEntities.YOUR_BLOCK_ENTITY, EnergyConsumerBlockEntity::tick);
+    }
 }
 ```
+Don't forget the `getTicker` method here!
+
 Now you need to add the I/O-properties for your block:
 ```java
     @Override
@@ -231,7 +247,68 @@ We can then override `validIOModes` to make our block only contain `IOMode.INPUT
 There you go! You've successfully created a block that consumes energy. Ok... again... if you're capable of registering the block and its blockEntity to the game. :D
 
 ## Creating Energy Containers
-(Coming soon)
+When you think about it, an energy container is nothing else than a combination of an energy provider and consumer. So adding one should be quite easy for you if you read the previous paragraphs. Create your `EnergyContainerBlockEntity` class override the methods you can  find [here](https://github.com/Crafty-Dev/LifeCompat/wiki/Energy-API#abstractenergyprovider) and [here](https://github.com/Crafty-Dev/LifeCompat/wiki/Energy-API#abstractenergyconsumer). Since energy containers are a bit tricky to deal with when it comes to managing I/O stuff. When you don't pay attention, it could be that your container outputs some energy it just received from a neighbor container and then the neighbor container outputs this energy back to your container. In this case you would have created an **infinite loop**. To prevent this type of issues LifeCompat offers a class called `SimpleEnergyStorageBlockEntity` that manages all the problematic stuff for you.
+```java
+public class EnergyContainerBlockEntity extends SimpleEnergyStorageBlockEntity {
+
+    public EnergyContainerBlockEntity (BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState, int energyCapacity) {
+        super(blockEntityType, blockPos, blockState, energyCapacity);
+    }
+
+    @Override
+    public int getMaxInput(ServerLevel world, BlockPos pos, BlockState state) {
+        return 0;
+    }
+
+    @Override
+    public int getMaxOutput(ServerLevel level, BlockPos pos, BlockState state) {
+        return 0;
+    }
+}
+```
+It also overrides all the basic methods, so you only have to override `getMaxInput` and `getMaxOutput`.
+
+**Info**: When you're extending from `SimpleEnergyStorageBlockEntity`, you don't need to create a `tick` method if you don't need extra functionality besides the energy logic. In your Block class you can then simply return `SimpleEnergyStorageBlockEntity::tick` as the tick method.
+
+**Info**: When you're creating a very complex energy container for some reason you may want to override some other methods or just implement the logic yourself by extending the `AbstractEnergyContainer` class.
+
+Now you can create the actual block:
+```java
+public class EnergyContainerBlock extends BaseEnergyBlock {
+
+    //The Codec Minecraft needs
+    public static final MapCodec<EnergyContainerBlock > CODEC = simpleCodec(EnergyContainerBlock::new);
+
+    protected EnergyContainerBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new EnergyContainerBlockEntity(blockPos, blockState);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+        return createTickerHelper(blockEntityType, ModBlockEntities.YOUR_BLOCK_ENTITY, SimpleEnergyContainerBlockEntity::tick);
+    }
+}
+```
+And as a last step, you have to tell the block which sides are going to be the I/O compatible sides. You can also override `validIOModes` here, but I think for an energy container it would make sense to leave it at the default values.
+```java
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(IO_FRONT, IO_BACK, IO_LEFT, IO_RIGHT, IO_TOP, IO_BOTTOM);
+    }
+```
+And there you have your Energy container!
 
 ## Important Classes
 ### AbstractEnergyProvider
