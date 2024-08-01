@@ -73,9 +73,9 @@ Here's the code for our block:
 public class EnergyGeneratorBlock extends BaseEnergyBlock {
 
     //The Codec Minecraft needs
-    public static final MapCodec<EnergyGeneratorBlock > CODEC = simpleCodec(EnergyGeneratorBlock::new);
+    public static final MapCodec<EnergyGeneratorBlock> CODEC = simpleCodec(EnergyGeneratorBlock::new);
 
-    protected EnergyGeneratorBlock (Properties properties) {
+    protected EnergyGeneratorBlock(Properties properties) {
         super(properties);
     }
 
