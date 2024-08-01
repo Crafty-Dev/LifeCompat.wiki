@@ -406,7 +406,7 @@ The `ENERGY` property defines whether the block does currently contain energy (o
         return shape;
     }
 ```
-Of course you have to create your own shapes, because the library can't know which model you want to use.
+Of course you have to create your own shapes and models, because the library can't know which model you want to use.
 
 But there it is. Your first own energy cable! I hope this guide helped you while developing with the LifeCompat Library. If you still have questions or recommendations, feel free to open a new issue [here](https://github.com/Crafty-Dev/LifeCompat/issues).
 
