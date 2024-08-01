@@ -1,5 +1,3 @@
-## LifeCompat Documentation
-
 LifeCompat currently offers 3 APIs.
 - [An Event API](https://github.com/Crafty-Dev/LifeCompat/wiki/Event-API)
 - [A Bucket API](https://github.com/Crafty-Dev/LifeCompat/wiki/Bucket-API)
