@@ -1,4 +1,4 @@
-Implementing energy logic for your blocks is quite simple but requires a few steps. To make this tutorial more understandable, let's say you want to create an `EnergyGenerator`, an `EnergyStorage` and an `EnergyConsumer`.
+Implementing energy logic for your blocks is quite simple but requires a few steps. To make this tutorial more understandable, let's say you want to create an `EnergyGenerator`, an `EnergyConsumer` and an `EnergyContainer`.
 
 **Info**: This guide assumes basic knowledge of minecraft modding. It won't explain how to add a block or a blockEntity.
 
