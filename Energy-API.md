@@ -5,7 +5,7 @@ Implementing energy logic for your blocks is quite simple but requires a few ste
 ## Creating Energy Providers
 To create your fantastic `EnergyGenerator`, you first need to create its `BlockEntity`. So start creating a class called `EnergyGeneratorBlockEntity` and let it extend from the `AbstractEnergyProvider` class.
 ```java
-public class BriquetteGeneratorBlockEntity extends AbstractEnergyProvider {
+public class EnergyGeneratorBlockEntity extends AbstractEnergyProvider {
 
     public EnergyGeneratorBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState, int energyCacheSize) {
         super(blockEntityType, blockPos, blockState, energyCacheSize);
