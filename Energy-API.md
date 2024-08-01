@@ -189,7 +189,7 @@ Now we've defined our `EnergyConsumer` so that it is constantly taking 20 energy
 
 You might have noticed one big difference to the `AbstractEnergyProvider`. The `performAction` method. In this method you can implement your blocks functionality. It is called each tick (as long as there's enough energy) and consumes as much energy as currently returned by the `getConsumptionPerTick` method. You don't have to manage the energy stuff yourself.
 
-As a last step for our consumer blockEntity we need to create a `tick` method and call the `energyTick` method from the. Again, it has to be a server side call and all client update logic is managed by the parent class.
+As a last step for our consumer blockEntity we need to create a `tick` method and call the `energyTick` method from there. Again, it has to be a server side call and all client update logic is managed by the parent class.
 ```java
     public static void tick(Level level, BlockPos pos, BlockState state, EnergyConsumerBlockEntity blockEntity){
         if(level.isClientSide())
