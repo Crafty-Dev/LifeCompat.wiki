@@ -133,7 +133,7 @@ Ok... you still need to register your block and its blockEntity when you haven't
 
 Creating our fantastic `EnergyConsumer` does not differ as much from the creation of our `EnergyProvider`. Simply create a class called `EnergyConsumerBlockEntity` and make it extend from the `AbstractEnergyConsumer` class.
 ```java
-public class EnergyConsumerBlockEntityextends AbstractEnergyConsumer {
+public class EnergyConsumerBlockEntity extends AbstractEnergyConsumer {
 
 
     public EnergyConsumerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState, int energyCacheSize) {
@@ -147,10 +147,10 @@ There are also a bunch of methods that you need to override. A detailed list can
 
 Let's have a quick look at this code:
 ```java
-public class EnergyConsumer extends AbstractEnergyConsumer {
+public class EnergyConsumerBlockEntity extends AbstractEnergyConsumer {
 
 
-    public EnergyConsumer (BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState, int energyCacheSize) {
+    public EnergyConsumerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState, int energyCacheSize) {
         super(blockEntityType, blockPos, blockState, energyCacheSize);
     }
 
